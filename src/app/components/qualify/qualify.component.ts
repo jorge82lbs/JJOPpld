@@ -213,10 +213,31 @@ export class QualifyComponent implements OnInit {
     idCompany: 0
   };  
 
+  loggedUser: string = '';
+  sessIdCompany: string = '';
+  localIdCompany: number = 0;
+  sessNomCompany: string = '';
+
   ngOnInit() {
-    this.getInitialConcept(1, 1, 0, 0,'Soluciones Legales Integrales')
+
+    const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    console.log("usuario firmado: ", user);
+    this.loggedUser = user;
+
+    this.sessIdCompany = JSON.parse(localStorage.getItem('sessIdCompany') || '{}');
+    this.sessNomCompany = JSON.parse(localStorage.getItem('sessNomCompany') || '{}');
+    this.localIdCompany = Number(this.sessIdCompany);
+      
+    console.log("sessIdCompany: ", this.sessIdCompany);
+    console.log("sessNomCompany: ", this.sessNomCompany);
+    console.log("localIdCompany: ", this.localIdCompany);
+    //this.getInitialConcept(1, 1, 0, 0,'Soluciones Legales Integrales')
+    this.conceptTxtMain = this.sessNomCompany;
+    this.conceptTxtIDMain = Number(this.sessIdCompany);
+
+    //this.getInitialConcept(1, 1, 0, 0,'Soluciones Legales Integrales')
     this.getAllClients();
-    this.getInitialUmbral(1,1);
+    this.getInitialUmbral(1,this.localIdCompany);
     
   }
 
@@ -231,7 +252,7 @@ export class QualifyComponent implements OnInit {
   getAllClients(){
     //console.log("(Main) getAllClients() ", );    
     this.clientListReq.idApplication = 1;
-    this.clientListReq.idCompany = 1;
+    this.clientListReq.idCompany = this.localIdCompany;
     this.clientListReq.idClient = 1;
     this.clientService.getListClient(this.clientListReq).subscribe({
     next: (response) => {
@@ -277,7 +298,7 @@ export class QualifyComponent implements OnInit {
     const value = typeof event === 'string' ? event : (event.target as HTMLSelectElement).value;
     //console.log('Selected value is:', value);
     this.idClientGeneral = Number(value);
-    this.getInitialRelation(this.idClientGeneral, 1, 1, 1, 1, 1);
+    this.getInitialRelation(this.idClientGeneral, 1, this.localIdCompany, 1, 1, 1);
     this.listRelMainNiv2.length = 0;
     this.nomCatalogN2 = '';
   }
@@ -398,7 +419,7 @@ export class QualifyComponent implements OnInit {
     
     this.qualifyCrudReq.idQualifyFor = 0;
     this.qualifyCrudReq.idApplication = 1;
-    this.qualifyCrudReq.idCompany = 1;
+    this.qualifyCrudReq.idCompany = this.localIdCompany;
     this.qualifyCrudReq.idClient = this.idClientGeneral;
     this.qualifyCrudReq.idRelationUp = this.idRelationFather;
     this.qualifyCrudReq.idRelation = this.qtyForm.value.idRelationQtyTxt;
@@ -418,8 +439,8 @@ export class QualifyComponent implements OnInit {
               footer: '<p>Concepto <strong>'+this.qualifyCrudRes.codeStatus+'</strong> </p>'
             });
             //this.getInitialRelation(1, 1, 1, 1, 1);
-            this.getInitialRelation(this.idClientGeneral, 1, 1, 1, 1, 1);
-            this.refreshListNivel2(this.idClientGeneral, 1, 1, this.idConceptFather);
+            this.getInitialRelation(this.idClientGeneral, 1, this.localIdCompany, 1, 1, 1);
+            this.refreshListNivel2(this.idClientGeneral, 1, this.localIdCompany, this.idConceptFather);
             this.onCloseQtyAction();
         } else {
           Swal.fire({

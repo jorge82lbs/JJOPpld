@@ -245,16 +245,30 @@ export class ConceptsComponent implements OnInit {
   }
   
   loggedUser: string = '';
+  sessIdCompany: string = '';
+  localIdCompany: number = 0;
+  sessNomCompany: string = '';
+
   ngOnInit() {
     // this.refreshApiTable();  
     
     const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
     console.log("usuario firmado: ", user);
     this.loggedUser = user;
-    
-    this.getInitialConcept(1, 1, 0, 0,'Soluciones Legales Integrales')
-    this.getInitialRelation(1, 1, 1, 1, 1);
-    this.getInitialUmbral(1, 1);
+
+    this.sessIdCompany = JSON.parse(localStorage.getItem('sessIdCompany') || '{}');
+    this.sessNomCompany = JSON.parse(localStorage.getItem('sessNomCompany') || '{}');
+    this.localIdCompany = Number(this.sessIdCompany);
+      
+    console.log("sessIdCompany: ", this.sessIdCompany);
+    console.log("sessNomCompany: ", this.sessNomCompany);
+    console.log("localIdCompany: ", this.localIdCompany);
+    //this.getInitialConcept(1, 1, 0, 0,'Soluciones Legales Integrales')
+    this.conceptTxtMain = this.sessNomCompany;
+    this.conceptTxtIDMain = Number(this.sessIdCompany);
+
+    this.getInitialRelation(1, this.localIdCompany, 1, 1, 1);
+    this.getInitialUmbral(1, this.localIdCompany);
   }
 
   onLogout() {
@@ -284,7 +298,7 @@ export class ConceptsComponent implements OnInit {
   onSearch() {
     
     this.conceptModelReq.idApplication = 1;
-    this.conceptModelReq.idCompany = 1;
+    this.conceptModelReq.idCompany = this.localIdCompany;
   
     this.conceptService.searchConcepts(this.conceptModelReq).subscribe({
     next: (response) => {
@@ -322,7 +336,7 @@ export class ConceptsComponent implements OnInit {
 
   refreshApiTable(){
     this.conceptModelReq.idApplication = 1;
-    this.conceptModelReq.idCompany = 1;
+    this.conceptModelReq.idCompany = this.localIdCompany;
     this.conceptService.searchConcepts(this.conceptModelReq).subscribe({
     next: (response) => {
       this.listConcepts = response;      
@@ -400,7 +414,7 @@ export class ConceptsComponent implements OnInit {
     //console.log('(Main) Concepto a eliminar: ',item.idRelation);
     this.conceptRelReq.idConceptUp = 1;
     this.conceptRelReq.idApplication = 1;
-    this.conceptRelReq.idCompany = 1;
+    this.conceptRelReq.idCompany = this.localIdCompany;
     this.conceptRelReq.username = 'jlbautistas';
     this.conceptRelReq.nomCatalog = item.nomCatalogRisk;
     this.conceptRelReq.idConceptDown = 0;
@@ -420,7 +434,7 @@ export class ConceptsComponent implements OnInit {
                   text: "La relación de concepto fue eliminada satisfactoriamente",
                   footer: '<p>Concepto <strong>'+item.nomCatalogRisk+'</strong> </p>'
                 });
-                this.getInitialRelation(1, 1, 1, 1, 1);
+                this.getInitialRelation(1, this.localIdCompany, 1, 1, 1);
             } else {
               Swal.fire({
                   icon: "error",
@@ -447,7 +461,7 @@ export class ConceptsComponent implements OnInit {
     //console.log('Actualizar con ID: ',this.conceptTxtTitleID);
     this.conceptRelReq.idConceptUp = 1;
     this.conceptRelReq.idApplication = 1;
-    this.conceptRelReq.idCompany = 1;
+    this.conceptRelReq.idCompany = this.localIdCompany;
     this.conceptRelReq.username = 'jlbautistas';
     this.conceptRelReq.nomCatalog = item.nomCatalogRisk;
     this.conceptRelReq.idConceptDown = 0;
@@ -503,7 +517,7 @@ export class ConceptsComponent implements OnInit {
     
     this.conceptRelReq.idConceptUp = 1;
     this.conceptRelReq.idApplication = 1;
-    this.conceptRelReq.idCompany = 1;
+    this.conceptRelReq.idCompany = this.localIdCompany;
     this.conceptRelReq.username = 'jlbautistas';
     this.conceptRelReq.nomCatalog = "";
     this.conceptRelReq.idConceptDown = 0;    
@@ -523,7 +537,7 @@ export class ConceptsComponent implements OnInit {
               footer: '<p>Concepto guardado con éxito</p>'
             });
             this.onCloseUpdateConcept();
-            this.getInitialRelation(1, 1, 1, 1, 1);
+            this.getInitialRelation(1, this.localIdCompany, 1, 1, 1);
         } else {
           Swal.fire({
               icon: "error",
@@ -737,7 +751,7 @@ export class ConceptsComponent implements OnInit {
   
   refreshApiNivelTable(value: number){
     this.relMainReq.idApplication = 1;
-    this.relMainReq.idCompany = 1;
+    this.relMainReq.idCompany = this.localIdCompany;
     this.relMainReq.idConceptRel = 1;
     this.relMainReq.typeOperation = 3;
     this.relMainReq.indNivel = value;
@@ -824,7 +838,7 @@ export class ConceptsComponent implements OnInit {
 
     this.conceptRelReq.idConceptUp = 1;
     this.conceptRelReq.idApplication = 1;
-    this.conceptRelReq.idCompany = 1;
+    this.conceptRelReq.idCompany = this.localIdCompany;
     this.conceptRelReq.username = 'jlbautistas';
     this.conceptRelReq.nomCatalog = this.sonForm.value.conceptTxt;
     this.conceptRelReq.idConceptDown = 0;
@@ -846,7 +860,7 @@ export class ConceptsComponent implements OnInit {
             });
             //this.refreshApiTable();
             this.onCloseSaveConcept();
-            this.getInitialRelation(1, 1, 1, 1, 1);
+            this.getInitialRelation(1, this.localIdCompany, 1, 1, 1);
         } else {
           Swal.fire({
               icon: "error",
@@ -876,7 +890,7 @@ export class ConceptsComponent implements OnInit {
 
     this.conceptRelReq.idConceptUp = this.conceptTxtTitleID;
     this.conceptRelReq.idApplication = 1;
-    this.conceptRelReq.idCompany = 1;
+    this.conceptRelReq.idCompany = this.localIdCompany;
     this.conceptRelReq.username = 'jlbautistas';
     this.conceptRelReq.nomCatalog = this.sonFormN2.value.conceptN2Txt;
     this.conceptRelReq.idConceptDown = 0;
@@ -899,7 +913,7 @@ export class ConceptsComponent implements OnInit {
             });            
             //this.onCloseSaveRelMain();
             this.onCloseSaveRelMainAlta();
-            this.getInitialRelationNiv2(1, 1, this.conceptTxtTitleID, 1, 2);
+            this.getInitialRelationNiv2(1, this.localIdCompany, this.conceptTxtTitleID, 1, 2);
         } else {
           Swal.fire({
               icon: "error",
@@ -931,7 +945,7 @@ export class ConceptsComponent implements OnInit {
 
     this.conceptRelReq.idConceptUp = this.conceptTxtTitleIDN3;
     this.conceptRelReq.idApplication = 1;
-    this.conceptRelReq.idCompany = 1;
+    this.conceptRelReq.idCompany = this.localIdCompany;
     this.conceptRelReq.username = 'jlbautistas';
     this.conceptRelReq.nomCatalog = this.sonFormN3.value.conceptN3Txt;
     this.conceptRelReq.idConceptDown = 0;
@@ -953,7 +967,7 @@ export class ConceptsComponent implements OnInit {
             });            
             //this.onCloseSaveRelMain();
             this.onCloseSaveRelMainAltaN3();                 
-            this.getInitialRelationNiv3(1, 1, this.conceptTxtTitleIDN3, 1, 3);
+            this.getInitialRelationNiv3(1, this.localIdCompany, this.conceptTxtTitleIDN3, 1, 3);
         } else {
           Swal.fire({
               icon: "error",
@@ -1050,7 +1064,7 @@ onOpenUpdateConceptN2(item: any) {
     
     this.conceptRelReq.idConceptUp = 1;
     this.conceptRelReq.idApplication = 1;
-    this.conceptRelReq.idCompany = 1;
+    this.conceptRelReq.idCompany = this.localIdCompany;
     this.conceptRelReq.username = 'jlbautistas';
     this.conceptRelReq.nomCatalog = "";
     this.conceptRelReq.idConceptDown = 0;    
@@ -1071,7 +1085,7 @@ onOpenUpdateConceptN2(item: any) {
             });
             //this.refreshApiTable();
             this.onCloseUpdateConceptN2();
-            this.getInitialRelationNiv2(1, 1, this.conceptTxtTitleID, 1, 2);
+            this.getInitialRelationNiv2(1, this.localIdCompany, this.conceptTxtTitleID, 1, 2);
         } else {
           Swal.fire({
               icon: "error",
@@ -1125,7 +1139,7 @@ onOpenUpdateConceptN2(item: any) {
       this.conceptService.upload(this.selectedFile, 
                                  1,
                                  1,
-                                 1,
+                                 this.localIdCompany,
                                  'jlbautistas',
                                  0,
                                  0,
@@ -1135,7 +1149,7 @@ onOpenUpdateConceptN2(item: any) {
                                 ).subscribe({
         next: (responseUpload) => {     
           //console.log('Respuesta uPLOAD: ', responseUpload);
-          this.getInitialRelation(1, 1, 1, 1, 1);
+          this.getInitialRelation(1, this.localIdCompany, 1, 1, 1);
           //this.conceptRes = responseSave;
           //if (this.conceptRes.codeStatus == 'SUCCESS') {
             Swal.fire({
@@ -1177,7 +1191,7 @@ onOpenUpdateConceptN2(item: any) {
       this.conceptService.upload(this.selectedFile, 
                                  this.conceptTxtTitleID,
                                  1,
-                                 1,
+                                 this.localIdCompany,
                                  'jlbautistas',
                                  0,
                                  0,
@@ -1186,7 +1200,7 @@ onOpenUpdateConceptN2(item: any) {
                                 ).subscribe({
         next: (responseUpload) => {     
           //console.log('Respuesta uPLOAD: ', responseUpload);
-          this.getInitialRelationNiv2(1, 1, this.conceptTxtTitleID, 1, 2);
+          this.getInitialRelationNiv2(1, this.localIdCompany, this.conceptTxtTitleID, 1, 2);
           //this.conceptRes = responseSave;
           //if (this.conceptRes.codeStatus == 'SUCCESS') {
             Swal.fire({
@@ -1268,7 +1282,7 @@ onOpenUpdateConceptN2(item: any) {
       this.conceptService.upload(this.selectedFile, 
                                  this.conceptTxtTitleIDN3,
                                  1,
-                                 1,
+                                 this.localIdCompany,
                                  'jlbautistas',
                                  0,
                                  0,
@@ -1279,7 +1293,7 @@ onOpenUpdateConceptN2(item: any) {
           //console.log('Respuesta uPLOAD: ', responseUpload);
           //this.conceptRes = responseSave;
           //if (this.conceptRes.codeStatus == 'SUCCESS') {
-          this.getInitialRelationNiv3(1, 1, this.conceptTxtTitleIDN3, 1, 3);
+          this.getInitialRelationNiv3(1, this.localIdCompany, this.conceptTxtTitleIDN3, 1, 3);
             Swal.fire({
                 icon: "success",
                 title: "Conceptos",
@@ -1401,7 +1415,7 @@ onOpenUpdateConceptN2(item: any) {
     //console.log('N3 Actualizar con ID: ',this.conceptTxtTitleID);
     this.conceptRelReq.idConceptUp = 1;
     this.conceptRelReq.idApplication = 1;
-    this.conceptRelReq.idCompany = 1;
+    this.conceptRelReq.idCompany = this.localIdCompany;
     this.conceptRelReq.username = 'jlbautistas';
     this.conceptRelReq.nomCatalog = item.nomCatalogRisk;
     this.conceptRelReq.idConceptDown = 0;
@@ -1420,7 +1434,7 @@ onOpenUpdateConceptN2(item: any) {
               text: "La relación de concepto fue eliminada satisfactoriamente",
               footer: '<p>Concepto <strong>'+item.nomCatalogRisk+'</strong> </p>'
             });
-            this.getInitialRelationNiv3(1, 1, this.conceptTxtTitleIDN3, 1, 3);
+            this.getInitialRelationNiv3(1, this.localIdCompany, this.conceptTxtTitleIDN3, 1, 3);
         } else {
           Swal.fire({
               icon: "error",
@@ -1455,7 +1469,7 @@ onOpenUpdateConceptN2(item: any) {
     
     this.conceptRelReq.idConceptUp = 1;
     this.conceptRelReq.idApplication = 1;
-    this.conceptRelReq.idCompany = 1;
+    this.conceptRelReq.idCompany = this.localIdCompany;
     this.conceptRelReq.username = 'jlbautistas';
     this.conceptRelReq.nomCatalog = "";
     this.conceptRelReq.idConceptDown = 0;    
@@ -1476,7 +1490,7 @@ onOpenUpdateConceptN2(item: any) {
             });
             //this.refreshApiTable();
             this.onCloseUpdateConceptN3();
-            this.getInitialRelationNiv3(1, 1, this.conceptTxtTitleIDN3, 1, 3);
+            this.getInitialRelationNiv3(1, this.localIdCompany, this.conceptTxtTitleIDN3, 1, 3);
         } else {
           Swal.fire({
               icon: "error",
@@ -1535,7 +1549,7 @@ onOpenUpdateConceptN2(item: any) {
 
     this.umbralReq.idUmbral = 0;
     this.umbralReq.idApplication = 1;
-    this.umbralReq.idCompany = 1;
+    this.umbralReq.idCompany = this.localIdCompany;
     this.umbralReq.numInitial = Number(this.umbralForm.value.rangeIniTxt);
     this.umbralReq.numFinal = Number(this.umbralForm.value.rangeFinTxt);
     this.umbralReq.indProbability = this.umbralForm.value.probabilityTxt;
@@ -1556,7 +1570,7 @@ onOpenUpdateConceptN2(item: any) {
               footer: '<p> <strong>'+this.umbralForm.value.impactTxt+'</strong> guardado con éxito</p>'
             });
             this.onCloseSaveUmbral();
-            this.getInitialUmbral(1, 1);
+            this.getInitialUmbral(1, this.localIdCompany);
         } else {
           Swal.fire({
               icon: "error",
@@ -1583,7 +1597,7 @@ onOpenUpdateConceptN2(item: any) {
     
     this.umbralReq.idUmbral = Number(this.umbralUpdForm.value.umbralUpdIdTxt);
     this.umbralReq.idApplication = 1;
-    this.umbralReq.idCompany = 1;
+    this.umbralReq.idCompany = this.localIdCompany;
     this.umbralReq.numInitial = Number(this.umbralUpdForm.value.rangeIniUpdTxt);
     this.umbralReq.numFinal = Number(this.umbralUpdForm.value.rangeFinUpdTxt);
     this.umbralReq.indProbability = this.umbralUpdForm.value.probabilityUpdTxt;
@@ -1638,7 +1652,7 @@ onOpenUpdateConceptN2(item: any) {
               footer: '<p> guardado con éxito</p>'
             });
             this.onCloseUpdateUmbral();
-            this.getInitialUmbral(1, 1);
+            this.getInitialUmbral(1, this.localIdCompany);
         } else {
           Swal.fire({
               icon: "error",
@@ -1709,7 +1723,7 @@ onOpenUpdateUmbral(item: any) {
     
     this.umbralReq.idUmbral = Number(item.idUmbral);
     this.umbralReq.idApplication = 1;
-    this.umbralReq.idCompany = 1;
+    this.umbralReq.idCompany = this.localIdCompany;
     this.umbralReq.numInitial = 0;
     this.umbralReq.numFinal = 0;
     this.umbralReq.indProbability = '';
@@ -1729,7 +1743,7 @@ onOpenUpdateUmbral(item: any) {
               footer: '<p> <strong>'+item.indImpact+'</strong> eliminado con éxito</p>'
             });
             this.onCloseUpdateUmbral();
-            this.getInitialUmbral(1, 1);
+            this.getInitialUmbral(1, this.localIdCompany);
         } else {
           Swal.fire({
               icon: "error",
@@ -1751,7 +1765,5 @@ onOpenUpdateUmbral(item: any) {
     });	
     
   }
-
-  
 
 }

@@ -7,6 +7,7 @@ export interface UserCrudReq{
     indSecondName: string;
     indName: string;
     indUsername: string;
+    indPassword: string;
     indDescription: string;
     indEmail: string;
     indRol: string;

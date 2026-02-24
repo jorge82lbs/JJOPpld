@@ -124,9 +124,6 @@ export class ClientsComponent implements OnInit {
   
   }
 
-  loggedUser: string = '';
-  conceptTxtMain: string = ''; 
-  conceptTxtIDMain: string = ''; 
   fechaActual: string = ''; 
   todayDate: string = ''; 
 
@@ -395,13 +392,30 @@ export class ClientsComponent implements OnInit {
 { countryCode: 'Zimbabwe', countryName: 'Zimbabwe' }
 ];
 
+loggedUser: string = '';
+sessIdCompany: string = '';
+localIdCompany: number = 0;
+sessNomCompany: string = '';
+conceptTxtMain: string = '';
+conceptTxtIDMain: number = 0;
+
   ngOnInit() {
-    const user = JSON.parse(localStorage.getItem('currentUser') || '{}');    
-    const conceptTxt = JSON.parse(localStorage.getItem('conceptTxtMain') || '{}');    
-    this.loggedUser = user;   
-    this.conceptTxtMain = conceptTxt;
-    this.conceptTxtIDMain = JSON.parse(localStorage.getItem('conceptTxtIDMain') || '{}');     
-    this.getIniClientList(1,1,0,1);
+    const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    console.log("usuario firmado: ", user);
+    this.loggedUser = user;
+
+    this.sessIdCompany = JSON.parse(localStorage.getItem('sessIdCompany') || '{}');
+    this.sessNomCompany = JSON.parse(localStorage.getItem('sessNomCompany') || '{}');
+    this.localIdCompany = Number(this.sessIdCompany);
+      
+    console.log("sessIdCompany: ", this.sessIdCompany);
+    console.log("sessNomCompany: ", this.sessNomCompany);
+    console.log("localIdCompany: ", this.localIdCompany);
+    //this.getInitialConcept(1, 1, 0, 0,'Soluciones Legales Integrales')
+    this.conceptTxtMain = this.sessNomCompany;
+    this.conceptTxtIDMain = Number(this.sessIdCompany);
+
+    this.getIniClientList(1,this.localIdCompany,0,1);
 
   }
 
@@ -502,7 +516,7 @@ export class ClientsComponent implements OnInit {
   onSaveClientAction(){
     this.clientDetCrudReq.idClient = 0;
     this.clientDetCrudReq.idApplication = 1;
-    this.clientDetCrudReq.idCompany = 1;
+    this.clientDetCrudReq.idCompany = this.localIdCompany;
     console.log('this.clientForm.value.htmlDocDate',this.clientForm.value.htmlDocDate)
     this.clientDetCrudReq.fecDocumentDate = this.clientForm.value.htmlDocDate;
     this.clientDetCrudReq.indFirstName = this.clientForm.value.htmlFirName;
@@ -558,7 +572,7 @@ export class ClientsComponent implements OnInit {
             });
             //this.refreshApiTable();
             this.onCloseSaveClient();
-            this.getIniClientList(1, 1, 0, 1);
+            this.getIniClientList(1, this.localIdCompany, 0, 1);
         } else {
           Swal.fire({
               icon: "error",

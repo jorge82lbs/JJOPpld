@@ -11,6 +11,10 @@ import { ConceptService } from '../../services/concept.service';
 import { ConceptModelRes } from '../../models/ConceptModelRes.model';
 import { ConceptModelReq } from '../../models/ConceptModelReq.model';
 
+import { UserService } from '../../services/user.service';
+import { UserListReq } from '../../models/users/UserListReq.model';
+import { UserListRes } from '../../models/users/UserListRes.model';
+
 
 
 import Swal from 'sweetalert2';
@@ -33,7 +37,8 @@ export class LoginComponent {
     private fb: FormBuilder,
     private router: Router,   
     private http: HttpClient,
-    private conceptService: ConceptService
+    private conceptService: ConceptService,
+    private userService: UserService
   ) {
     this.loginForm = this.fb.group({
       username: ['', Validators.required],
@@ -43,6 +48,8 @@ export class LoginComponent {
 
   error = false;
   listConcepts: ConceptModelRes[] = [];
+  listUsers: UserListRes[] = [];
+
   userModel: UserModel = { userModel: '', passModel: '' };
   conceptModelReq: ConceptModelReq = {
     idApplication: 0,
@@ -51,6 +58,16 @@ export class LoginComponent {
     isList: 0,
     nomConceptRisk: ""
   };
+
+
+  userListReq: UserListReq = {
+    idUser: 0,    
+    idApplication: 0,
+    idCompany: 0,
+    indUsername: '',
+    indPassword: '',
+    operationType: 0
+  };  
   
   showPassword = false;
 
@@ -63,11 +80,33 @@ export class LoginComponent {
       // );
       //const isValidUser = true;
 
-      this.userModel.userModel=this.loginForm.value.username;
+      this.userModel.userModel = this.loginForm.value.username;
       this.userModel.passModel= this.loginForm.value.password;
 
-      localStorage.setItem('currentUser', JSON.stringify(this.loginForm.value.username));
-      this.getInitialConcept(1, 1, 0, 0,'Soluciones Legales Integrales')
+      // localStorage.setItem('currentUser', JSON.stringify(this.loginForm.value.username));
+      // this.getInitialConcept(1, 1, 0, 0,'Soluciones Legales Integrales')
+
+      this.userListReq.idUser = 0;
+      this.userListReq.idApplication = 1;
+      this.userListReq.idCompany = 0;
+      this.userListReq.indUsername = this.loginForm.value.username;
+      this.userListReq.indPassword = this.loginForm.value.password;
+      this.userListReq.operationType = 3;
+      
+      this.userService.getListUsers(this.userListReq).subscribe({
+      next: (response) => {
+        this.listUsers = response;        
+        console.log("Lista usuarios: ", this.listUsers);    
+        localStorage.setItem('currentUser', JSON.stringify(this.loginForm.value.username));      
+        localStorage.setItem('sessIdCompany', JSON.stringify(this.listUsers[0].idCompany));
+        localStorage.setItem('sessNomCompany', JSON.stringify(this.listUsers[0].nomCompany));
+      },
+        error: () => {
+          this.error = true;
+        }
+      });	
+
+
 
       Swal.fire({
         title: "Validando Acceso!",

@@ -43,6 +43,7 @@ export class UsersComponent implements OnInit {
         htmlSecondName: ['', [Validators.required, Validators.pattern('^[a-zA-Z0-9]*$')]],
         htmlName: ['', [Validators.required, Validators.pattern('^[a-zA-Z0-9]*$')]],
         htmlUserName: ['', [Validators.required, Validators.pattern('^[a-zA-Z0-9]*$')]],
+        htmlPassword: ['', [Validators.required, Validators.pattern('^[a-zA-Z0-9]*$')]],
         htmlDesc: ['', [Validators.required, Validators.pattern('^[a-zA-Z0-9]*$')]],
         htmlEmail: ['', [Validators.required, Validators.pattern('^[a-zA-Z0-9]*$')]],
         htmlRol: ['', [Validators.required, Validators.pattern('^[a-zA-Z0-9]*$')]]        
@@ -53,7 +54,7 @@ export class UsersComponent implements OnInit {
   error = false;
   loggedUser: string = '';
   conceptTxtMain: string = ''; 
-  conceptTxtIDMain: string = ''; 
+  //conceptTxtIDMain: string = ''; 
 
   saveForm: FormGroup;
 
@@ -69,6 +70,7 @@ export class UsersComponent implements OnInit {
     indSecondName: '',
     indName: '',
     indUsername: '',
+    indPassword: '',
     indDescription: '',
     indEmail: '',
     indRol: '',
@@ -86,17 +88,34 @@ export class UsersComponent implements OnInit {
     idUser: 0,    
     idApplication: 0,
     idCompany: 0,
+    indUsername: '',
+    indPassword: '',
     operationType: 0
   };
 
+  sessIdCompany: string = '';
+  localIdCompany: number = 0;
+  sessNomCompany: string = '';
+  conceptTxtIDMain: number = 0;
 
   ngOnInit() {
-    const user = JSON.parse(localStorage.getItem('currentUser') || '{}');    
-    const conceptTxt = JSON.parse(localStorage.getItem('conceptTxtMain') || '{}');    
-    this.loggedUser = user;   
-    this.conceptTxtMain = conceptTxt;
-    this.conceptTxtIDMain = JSON.parse(localStorage.getItem('conceptTxtIDMain') || '{}');     
-    this.getInitialList(0,1,1,1);
+    
+    const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    console.log("usuario firmado: ", user);
+    this.loggedUser = user;
+
+    this.sessIdCompany = JSON.parse(localStorage.getItem('sessIdCompany') || '{}');
+    this.sessNomCompany = JSON.parse(localStorage.getItem('sessNomCompany') || '{}');
+    this.localIdCompany = Number(this.sessIdCompany);
+      
+    console.log("sessIdCompany: ", this.sessIdCompany);
+    console.log("sessNomCompany: ", this.sessNomCompany);
+    console.log("localIdCompany: ", this.localIdCompany);
+    //this.getInitialConcept(1, 1, 0, 0,'Soluciones Legales Integrales')
+    this.conceptTxtMain = this.sessNomCompany;
+    this.conceptTxtIDMain = Number(this.sessIdCompany);
+
+    this.getInitialList(0,1,this.localIdCompany,1);
 
   }
 
@@ -109,6 +128,8 @@ export class UsersComponent implements OnInit {
     this.userListReq.idUser = pIdUser;
     this.userListReq.idApplication = pIdApplication;
     this.userListReq.idCompany = pIdCompany;
+    this.userListReq.indUsername = '';
+    this.userListReq.indPassword = '';
     this.userListReq.operationType = pTypeOperation;
     
     this.userService.getListUsers(this.userListReq).subscribe({
@@ -177,12 +198,13 @@ export class UsersComponent implements OnInit {
     
     this.userCrudReq.idUser = 0;
     this.userCrudReq.idApplication = 1;
-    this.userCrudReq.idCompany = 1;
+    this.userCrudReq.idCompany = this.localIdCompany;
     this.userCrudReq.indRfc = this.saveForm.value.htmlRfc;
     this.userCrudReq.indFirstName = this.saveForm.value.htmlFirstName;
     this.userCrudReq.indSecondName = this.saveForm.value.htmlSecondName;
     this.userCrudReq.indName = this.saveForm.value.htmlName;
     this.userCrudReq.indUsername = this.saveForm.value.htmlUserName;
+    this.userCrudReq.indPassword = this.saveForm.value.htmlPassword;
     this.userCrudReq.indDescription = this.saveForm.value.htmlDesc;
     this.userCrudReq.indEmail = this.saveForm.value.htmlEmail;
     this.userCrudReq.indRol = this.saveForm.value.htmlRol;
@@ -203,7 +225,7 @@ export class UsersComponent implements OnInit {
             });
             //this.refreshApiTable();
             this.onCloseSave();
-            this.getInitialList(1, 1, 1, 1);
+            this.getInitialList(1, 1, this.localIdCompany, 1);
         } else {
           Swal.fire({
               icon: "error",

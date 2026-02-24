@@ -3,6 +3,7 @@ export interface UserListRes{
     idUser: number;
     idApplication: number;
     idCompany: number;    
+    nomCompany: string;
     indRfc: string;
     indFirstName: string;
     indSecondName: string;
