@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 
 //import { AuthService } from 'tu-ruta-al-servicio'; // Importa tu servicio de autenticación
@@ -15,8 +15,6 @@ import { UserService } from '../../services/user.service';
 import { UserListReq } from '../../models/users/UserListReq.model';
 import { UserListRes } from '../../models/users/UserListRes.model';
 
-
-
 import Swal from 'sweetalert2';
 
 
@@ -29,7 +27,7 @@ import Swal from 'sweetalert2';
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
   
   loginForm: FormGroup;
   
@@ -49,6 +47,7 @@ export class LoginComponent {
   error = false;
   listConcepts: ConceptModelRes[] = [];
   listUsers: UserListRes[] = [];
+  listUsers1: UserListRes[] = [];
 
   userModel: UserModel = { userModel: '', passModel: '' };
   conceptModelReq: ConceptModelReq = {
@@ -71,61 +70,95 @@ export class LoginComponent {
   
   showPassword = false;
 
+  ngOnInit() {
+    localStorage.removeItem('currentUser'); 
+    localStorage.removeItem('sessIdCompany'); 
+    localStorage.removeItem('sessNomCompany'); 
+  }
+
   async onSubmit() {
   if (this.loginForm.valid) {
 
-      // const isValidUser = await this.authService.login(
-      //   this.loginForm.value.username,
-      //   this.loginForm.value.password
-      // );
-      //const isValidUser = true;
-
       this.userModel.userModel = this.loginForm.value.username;
       this.userModel.passModel= this.loginForm.value.password;
-
-      // localStorage.setItem('currentUser', JSON.stringify(this.loginForm.value.username));
-      // this.getInitialConcept(1, 1, 0, 0,'Soluciones Legales Integrales')
 
       this.userListReq.idUser = 0;
       this.userListReq.idApplication = 1;
       this.userListReq.idCompany = 0;
       this.userListReq.indUsername = this.loginForm.value.username;
       this.userListReq.indPassword = this.loginForm.value.password;
-      this.userListReq.operationType = 3;
+      this.userListReq.operationType = 4;
       
       this.userService.getListUsers(this.userListReq).subscribe({
       next: (response) => {
         this.listUsers = response;        
-        console.log("Lista usuarios: ", this.listUsers);    
-        localStorage.setItem('currentUser', JSON.stringify(this.loginForm.value.username));      
-        localStorage.setItem('sessIdCompany', JSON.stringify(this.listUsers[0].idCompany));
-        localStorage.setItem('sessNomCompany', JSON.stringify(this.listUsers[0].nomCompany));
+        
+        if(this.listUsers.length == 0){
+          Swal.fire({
+            icon: "error",
+            title: "Validación de Usuario",
+            text: "Verifique usuario y contraseña!",
+            footer: 'No es Posible Ingresar'
+          });
+          this.router.navigateByUrl('/login');
+        }else{
+          localStorage.setItem('currentUser', JSON.stringify(this.loginForm.value.username));      
+          localStorage.setItem('sessIdCompany', JSON.stringify(this.listUsers[0].idCompany));
+          localStorage.setItem('sessNomCompany', JSON.stringify(this.listUsers[0].nomCompany));
+          localStorage.setItem('sessUserRol', JSON.stringify(this.listUsers[0].indRol));
+
+          Swal.fire({
+              title: "Validando Acceso!",
+              html: "Validando información, espere un momento.",
+              timer: 2000,
+              timerProgressBar: true,
+              didOpen: () => {
+                Swal.showLoading();
+              },
+              willClose: () => {
+                clearInterval(2000);
+              }
+            }).then((result) => {
+              /* Read more about handling dismissals below */
+              if (result.dismiss === Swal.DismissReason.timer) {
+                if(this.listUsers[0].indRol === 'owner'){                  
+                  this.router.navigateByUrl('/loginadm');
+                }else{
+                  if(this.listUsers.length > 1){                    
+                    this.router.navigateByUrl('/loginadm');
+                  }else{
+                    // Validar contraseña
+                    this.userListReq.operationType = 3;
+                    this.userService.getListUsers(this.userListReq).subscribe({
+                      next: (response1) => {
+                        this.listUsers1 = response1;
+                        if(this.listUsers1.length == 0){
+                          Swal.fire({
+                            icon: "error",
+                            title: "Validación de Usuario",
+                            text: "Verifique usuario y contraseña!",
+                            footer: 'No es Posible Ingresar'
+                          });
+                          this.router.navigateByUrl('/login');
+                        }else{                          
+                          this.router.navigateByUrl('/concepts');
+                        }
+                      }
+                    });
+                  }
+                }
+              }
+            });
+        }
+
+
+        
       },
         error: () => {
           this.error = true;
         }
       });	
 
-
-
-      Swal.fire({
-        title: "Validando Acceso!",
-        html: "Validando información, espere un momento.",
-        timer: 2000,
-        timerProgressBar: true,
-        didOpen: () => {
-          Swal.showLoading();
-        },
-        willClose: () => {
-          clearInterval(2000);
-        }
-      }).then((result) => {
-        /* Read more about handling dismissals below */
-        if (result.dismiss === Swal.DismissReason.timer) {
-          console.log("I was closed by the timer");
-          this.router.navigateByUrl('/concepts');
-        }
-      });
     }
   }
 
@@ -133,27 +166,5 @@ export class LoginComponent {
     this.showPassword = !this.showPassword;
   }
 
-  getInitialConcept(pIdApplication: number, 
-                pIdCompany: number, 
-                pIdConceptRisk: number,
-                pIsList: number, 
-                pNomConceptRisk: string 
-               ){
-    this.conceptModelReq.idApplication = pIdApplication;
-    this.conceptModelReq.idCompany = pIdCompany;
-    this.conceptModelReq.idConceptRisk = pIdConceptRisk;
-    this.conceptModelReq.isList = pIsList;
-    this.conceptModelReq.nomConceptRisk = pNomConceptRisk;
-    this.conceptService.searchConcepts(this.conceptModelReq).subscribe({
-    next: (response) => {
-      this.listConcepts = response;
-      localStorage.setItem('conceptTxtMain', JSON.stringify(this.listConcepts[0].nomCatalogRisk));
-      localStorage.setItem('conceptTxtIDMain', JSON.stringify(this.listConcepts[0].idConceptRisk));      
-    },
-      error: () => {
-        this.error = true;
-      }
-    });	  
-  }
 
 }

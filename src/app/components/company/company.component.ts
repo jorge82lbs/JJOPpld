@@ -72,6 +72,8 @@ export class CompanyComponent implements OnInit {
   companyListReq: CompanyListReq = {
     idCompany: 0,
     idApplication: 0,
+    username: '',
+    rol: '',
     operationType: 0
   }
   
@@ -138,6 +140,8 @@ export class CompanyComponent implements OnInit {
                 ){
     this.companyListReq.idApplication = pIdApplication;
     this.companyListReq.idCompany = pIdCompany;
+    this.companyListReq.username = '';
+    this.companyListReq.rol = '';
     this.companyListReq.operationType = pTypeOperation;
     
     this.companyService.getListCompanies(this.companyListReq).subscribe({
